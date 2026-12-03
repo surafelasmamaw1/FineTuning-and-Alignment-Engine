@@ -1,5 +1,7 @@
 """Precision policy for trainable LoRA parameters."""
 
+from typing import Any
+
 import torch
 
 
@@ -11,7 +13,7 @@ def is_lora_tensor_name(name: str) -> bool:
     )
 
 
-def upcast_lora_parameters(model):
+def upcast_lora_parameters(model: torch.nn.Module) -> None:
     """Keep parameter identity while promoting only trainable LoRA tensors.
 
     PEFT trainable-token rows (``trainable_tokens_delta``) are adapter parameters
@@ -26,14 +28,14 @@ def upcast_lora_parameters(model):
                 param.grad = param.grad.to(torch.float32)
 
 
-def lora_fsdp2_precision_policy(policy):
+def lora_fsdp2_precision_policy(policy: Any) -> Any:
     """Preserve loaded parameter dtypes and reduce gradients in FP32."""
     from dataclasses import replace
 
     return replace(policy, param_dtype=None, reduce_dtype=torch.float32)
 
 
-def configure_deepspeed_lora_precision(config):
+def configure_deepspeed_lora_precision(config: dict[str, Any]) -> dict[str, Any]:
     """Return an independent DeepSpeed config with FP32 accumulation/reduction."""
     import copy
 
