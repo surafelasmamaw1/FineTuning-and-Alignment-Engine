@@ -1,5 +1,7 @@
 """Module containing the DictDefault class"""
 
+from typing import Any
+
 from addict import Dict
 
 
@@ -8,13 +10,13 @@ class DictDefault(Dict):
     A Dict that returns None instead of returning empty Dict for missing keys.
     """
 
-    def __missing__(self, key):
+    def __missing__(self, key: Any) -> None:
         return None
 
-    def __or__(self, other):
+    def __or__(self, other: Any) -> "DictDefault":
         return DictDefault(super().__ror__(other))
 
-    def __setitem__(self, name, value):
+    def __setitem__(self, name: Any, value: Any) -> None:
         # workaround for pickle/unpickle issues and __frozen not being available
         try:
             isFrozen = hasattr(self, "__frozen") and object.__getattribute__(
@@ -38,9 +40,9 @@ class DictDefault(Dict):
             object.__delattr__(self, "__key")
 
 
-def remove_none_values(obj):
+def remove_none_values(obj: Any) -> Any:
     """
-    Remove null from a dictionary-like obj or list.
+    Remove null from a dictionary-like obj, list, or tuple.
     These can appear due to Dataset loading causing schema merge.
     See https://github.com/axolotl-ai-cloud/axolotl/pull/2909
     """
@@ -48,4 +50,6 @@ def remove_none_values(obj):
         return {k: remove_none_values(v) for k, v in obj.items() if v is not None}
     if isinstance(obj, list):
         return [remove_none_values(elem) for elem in obj]
+    if isinstance(obj, tuple):
+        return tuple(remove_none_values(elem) for elem in obj)
     return obj
