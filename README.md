@@ -1,4 +1,4 @@
-# LLM Research & Scholarship Workbench
+# LLM Fine-Tuning & Alignment Engine
 
 A config-driven research and engineering workspace for post-training, aligning, and evaluating Large Language Models (LLMs), built on the open-source [Axolotl](https://github.com/axolotl-ai-cloud/axolotl) framework (Apache-2.0) with additional reliability, input-validation, type-safety, and unit-testing improvements.
 
