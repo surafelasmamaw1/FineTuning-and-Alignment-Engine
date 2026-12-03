@@ -32,8 +32,10 @@ def prepend_cu13_ld_library_path(ld_library_path: str | None) -> str:
         return ld_library_path or ""
 
     parts = [cu13_lib]
+    seen = {cu13_lib}
     for part in (ld_library_path or "").split(":"):
-        if part and part != cu13_lib and part not in parts:
+        if part and part not in seen:
             parts.append(part)
+            seen.add(part)
 
     return ":".join(parts)
