@@ -5,13 +5,13 @@ import os
 from axolotl.utils.dict import DictDefault
 
 
-def setup_trackio_env_vars(cfg: DictDefault):
+def setup_trackio_env_vars(cfg: DictDefault) -> None:
+    """Populate Trackio environment variables from config."""
     for key in cfg.keys():
         if key.startswith("trackio_"):
             value = cfg.get(key, "")
-
-            if value and isinstance(value, str) and len(value) > 0:
+            if isinstance(value, str) and value:
                 os.environ[key.upper()] = value
 
-    if cfg.trackio_project_name and len(cfg.trackio_project_name) > 0:
+    if cfg.trackio_project_name:
         cfg.use_trackio = True
