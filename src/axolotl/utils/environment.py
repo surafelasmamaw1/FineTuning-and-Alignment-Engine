@@ -3,7 +3,7 @@ utils to get GPU info for the current environment
 """
 
 import os
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 
 import torch
 from accelerate.utils.environment import (
@@ -16,7 +16,7 @@ from axolotl.utils.logging import get_logger
 LOG = get_logger(__name__)
 
 
-def check_cuda_p2p_ib_support():
+def check_cuda_p2p_ib_support() -> bool:
     if not accelerate_check_cuda_p2p_ib_support():
         return False
     if not check_cuda_p2p_support():
@@ -49,6 +49,15 @@ def check_cuda_p2p_support() -> bool:
 def get_package_version(package: str) -> Version:
     version_str = version(package)
     return parse(version_str)
+
+
+def is_package_installed(package: str) -> bool:
+    """Return True if the given distribution package is installed."""
+    try:
+        version(package)
+        return True
+    except PackageNotFoundError:
+        return False
 
 
 def is_package_version_ge(package: str, version_: str) -> bool:
