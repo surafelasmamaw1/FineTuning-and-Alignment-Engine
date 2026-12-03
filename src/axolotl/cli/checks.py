@@ -16,7 +16,7 @@ LOG = get_logger(__name__)
 
 
 def check_accelerate_default_config() -> None:
-    """Logs at warning level if no accelerate config file is found."""
+    """Logs a warning if a default accelerate config file exists."""
     if Path(config_args.default_yaml_config_file).exists():
         LOG.warning(
             f"accelerate config file found at {config_args.default_yaml_config_file}. This can lead to unexpected errors"

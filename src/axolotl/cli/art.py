@@ -19,7 +19,7 @@ AXOLOTL_LOGO = """
 HAS_PRINTED_LOGO = False
 
 
-def print_axolotl_text_art():
+def print_axolotl_text_art() -> None:
     """Prints axolotl ASCII art."""
 
     global HAS_PRINTED_LOGO
