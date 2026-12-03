@@ -5,16 +5,16 @@ import os
 from axolotl.utils.dict import DictDefault
 
 
-def setup_mlflow_env_vars(cfg: DictDefault):
+def setup_mlflow_env_vars(cfg: DictDefault) -> None:
+    """Populate MLflow environment variables from config."""
     for key in cfg.keys():
         if key.startswith("mlflow_") or key.startswith("hf_mlflow_"):
             value = cfg.get(key, "")
-
-            if value and isinstance(value, str) and len(value) > 0:
+            if isinstance(value, str) and value:
                 os.environ[key.upper()] = value
 
     # Enable mlflow if experiment name is present
-    if cfg.mlflow_experiment_name and len(cfg.mlflow_experiment_name) > 0:
+    if cfg.mlflow_experiment_name:
         cfg.use_mlflow = True
 
     # Enable logging hf artifacts in mlflow if value is truthy
