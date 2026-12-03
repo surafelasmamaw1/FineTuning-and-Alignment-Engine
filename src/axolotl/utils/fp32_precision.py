@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+from collections.abc import Iterator
 from contextlib import contextmanager
 
 import torch
@@ -13,7 +14,7 @@ _PREVIOUS: str | None = None
 
 
 @contextmanager
-def ieee_fp32_matmul():
+def ieee_fp32_matmul() -> Iterator[None]:
     """Run fp32 cuBLAS matmuls in IEEE regardless of ``tf32``.
 
     The merge-aware snap kernel accumulates the LoRA delta in IEEE fp32, so every
