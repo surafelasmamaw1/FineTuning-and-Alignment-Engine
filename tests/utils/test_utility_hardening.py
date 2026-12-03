@@ -4,8 +4,10 @@ import os
 import unittest
 from unittest.mock import patch
 
+from axolotl.utils.cuda13 import prepend_cu13_ld_library_path
 from axolotl.utils.datasets import get_default_process_count
 from axolotl.utils.import_helper import get_cls_from_module_str
+from axolotl.utils.reward_worker import reward_worker_main
 from axolotl.utils.tee import file_only_stream
 
 
@@ -46,6 +48,43 @@ class TestTeeFileOnlyWriter(unittest.TestCase):
     def test_write_returns_length_without_file(self):
         self.assertEqual(file_only_stream.write("hello"), 5)
         file_only_stream.flush()
+
+
+class TestCuda13LibraryPath(unittest.TestCase):
+    """Tests for prepend_cu13_ld_library_path deduplication."""
+
+    def test_prepends_and_deduplicates_paths(self):
+        with patch("axolotl.utils.cuda13.cu13_library_path", return_value="/cu13/lib"):
+            result = prepend_cu13_ld_library_path("/usr/lib:/cu13/lib:/usr/lib:")
+        self.assertEqual(result, "/cu13/lib:/usr/lib")
+
+
+class _FakeConn:
+    def __init__(self, messages):
+        self._messages = iter(messages)
+        self.sent = []
+
+    def recv(self):
+        try:
+            return next(self._messages)
+        except StopIteration as exc:
+            raise EOFError from exc
+
+    def send(self, payload):
+        self.sent.append(payload)
+
+
+class TestRewardWorkerMain(unittest.TestCase):
+    """Tests for reward_worker_main dispatch and bounds checking."""
+
+    def test_valid_and_out_of_range_calls(self):
+        conn = _FakeConn([(0, {"x": 2}), (3, {"x": 1}), (-1, {"x": 1})])
+        reward_worker_main(conn, [lambda x: [x * 10]])
+        self.assertEqual(conn.sent[0], (True, [20]))
+        self.assertFalse(conn.sent[1][0])
+        self.assertIn("IndexError", conn.sent[1][1])
+        self.assertFalse(conn.sent[2][0])
+        self.assertIn("IndexError", conn.sent[2][1])
 
 
 if __name__ == "__main__":
