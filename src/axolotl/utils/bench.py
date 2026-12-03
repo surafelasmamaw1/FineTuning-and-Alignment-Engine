@@ -51,12 +51,14 @@ def check_cuda_device(default_value):
 
 
 @check_cuda_device(0.0)
-def gpu_memory_usage(device=0):
+def gpu_memory_usage(device: int | torch.device = 0) -> float:
     return torch.cuda.memory_allocated(device) / 1024.0**3
 
 
 @check_cuda_device((0.0, 0.0, 0.0))
-def gpu_memory_usage_all(device=0):
+def gpu_memory_usage_all(
+    device: int | torch.device = 0,
+) -> tuple[float, float, float]:
     active = torch.cuda.memory_stats().get("active_bytes.all.peak", 0) / 1024.0**3
     allocated = torch.cuda.max_memory_allocated(device) / 1024.0**3
     reserved = torch.cuda.max_memory_reserved(device) / 1024.0**3
@@ -64,20 +66,22 @@ def gpu_memory_usage_all(device=0):
     return active, allocated, reserved
 
 
-def mps_memory_usage_all():
+def mps_memory_usage_all() -> tuple[float, float, float]:
     active = torch.mps.current_allocated_memory() / 1024.0**3
     allocated = torch.mps.driver_allocated_memory() / 1024.0**3
-    return active, allocated, 0
+    return active, allocated, 0.0
 
 
-def npu_memory_usage_all(device=0):
+def npu_memory_usage_all(
+    device: int | torch.device = 0,
+) -> tuple[float, float, float]:
     usage = torch.npu.memory_allocated(device) / 1024.0**3
     reserved = torch.npu.memory_reserved(device) / 1024.0**3
-    return usage, reserved - usage, 0
+    return usage, reserved - usage, 0.0
 
 
 @check_cuda_device(0.0)
-def gpu_memory_usage_smi(device=0):
+def gpu_memory_usage_smi(device: int | str | torch.device = 0) -> float:
     if isinstance(device, torch.device):
         device = device.index
     if isinstance(device, str) and device.startswith("cuda:"):
@@ -93,7 +97,9 @@ def gpu_memory_usage_smi(device=0):
         return 0.0
 
 
-def get_gpu_memory_usage(device: int | torch.device = 0):
+def get_gpu_memory_usage(
+    device: int | torch.device = 0,
+) -> tuple[float, float, float]:
     cur_device_type = str(get_device_type())
     if torch.backends.mps.is_available():
         usage, cache, misc = mps_memory_usage_all()
@@ -111,7 +117,7 @@ def log_gpu_memory_usage(
     log: logging.Logger | logging.LoggerAdapter,
     msg: str = "",
     device: int | torch.device = 0,
-):
+) -> None:
     try:
         active, allocated, reserved = get_gpu_memory_usage(device)
     except ValueError:
@@ -124,7 +130,8 @@ def log_gpu_memory_usage(
     if reserved > 0:
         extras.append(f"+{reserved:.03f}GB reserved")
     msg = f"{cur_device_type} memory active:" if not msg else msg
+    detail = f" ({', '.join(extras)})" if extras else ""
     log.debug(
-        f"{msg} {active:.03f}GB ({', '.join(extras)})",
+        f"{msg} {active:.03f}GB{detail}",
         stacklevel=2,
     )
