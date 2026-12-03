@@ -30,7 +30,6 @@ class _FileOnlyWriter(io.TextIOBase):
         with _lock:
             if _file_handle is not None:
                 _file_handle.write(s)
-                return len(s)
             return len(s)
 
     def flush(self) -> None:  # type: ignore[override]
@@ -71,17 +70,17 @@ class _StreamTee(io.TextIOBase):
                     pass
 
     @property
-    def encoding(self):  # type: ignore[override]
+    def encoding(self) -> str | None:  # type: ignore[override]
         return getattr(self._stream, "encoding", None)
 
     @property
-    def errors(self):  # type: ignore[override]
+    def errors(self) -> str | None:  # type: ignore[override]
         return getattr(self._stream, "errors", None)
 
-    def isatty(self):  # type: ignore[override]
-        return getattr(self._stream, "isatty", lambda: False)()
+    def isatty(self) -> bool:  # type: ignore[override]
+        return bool(getattr(self._stream, "isatty", lambda: False)())
 
-    def fileno(self):  # type: ignore[override]
+    def fileno(self) -> int:  # type: ignore[override]
         if hasattr(self._stream, "fileno"):
             return self._stream.fileno()
         raise OSError("Underlying stream has no fileno")
