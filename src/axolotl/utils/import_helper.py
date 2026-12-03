@@ -3,23 +3,23 @@ Helper for importing modules from strings
 """
 
 import importlib
+from typing import Any
 
 
-def get_cls_from_module_str(module_str: str):
-    # use importlib to dynamically load the reward function from the module
+def get_cls_from_module_str(module_str: str) -> Any:
+    """Dynamically import and return an attribute/class from a dotted module path."""
     if not isinstance(module_str, str) or not module_str.strip():
         raise ValueError("module_str must be a non-empty string")
 
-    parts = module_str.split(".")
-    if len(parts) < 2:
+    parts = module_str.strip().split(".")
+    if len(parts) < 2 or any(not part for part in parts):
         raise ValueError(f"Invalid module string format: {module_str}")
 
+    cls_name = parts[-1]
+    module_path = ".".join(parts[:-1])
     try:
-        cls_name = parts[-1]
-        module_path = ".".join(parts[:-1])
         mod = importlib.import_module(module_path)
-        mod_cls = getattr(mod, cls_name)
-        return mod_cls
+        return getattr(mod, cls_name)
     except ImportError as e:
         raise ImportError(f"Failed to import module '{module_path}': {e}") from e
     except AttributeError as e:
