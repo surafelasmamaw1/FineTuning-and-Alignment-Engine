@@ -3,6 +3,7 @@
 import functools
 import logging
 import warnings
+from typing import Any
 
 # Suppress noisy bitsandbytes warnings about dtype casting during quantization
 warnings.filterwarnings(
@@ -30,10 +31,10 @@ class MultiProcessAdapter(logging.LoggerAdapter):
     """
 
     @staticmethod
-    def _should_log(main_process_only: bool):
+    def _should_log(main_process_only: bool) -> bool:
         return not main_process_only or is_main_process()
 
-    def log(self, level, msg, *args, **kwargs):
+    def log(self, level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
         main_process_only = kwargs.pop("main_process_only", True)
         kwargs.setdefault("stacklevel", 2)
 
@@ -42,7 +43,7 @@ class MultiProcessAdapter(logging.LoggerAdapter):
             self.logger.log(level, msg, *args, **kwargs)
 
     @functools.lru_cache(maxsize=10)
-    def warning_once(self, *args, **kwargs):
+    def warning_once(self, *args: Any, **kwargs: Any) -> None:
         """
         This method is identical to `logger.warning()`, but will emit the warning with the same message only once
 
