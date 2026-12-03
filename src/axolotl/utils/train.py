@@ -19,6 +19,9 @@ def determine_last_checkpoint(cfg: DictDefault, update: bool = True) -> str | No
     Returns:
         Path to the checkpoint to resume from, or `None` if not resuming.
     """
+    if not cfg.output_dir:
+        return cfg.resume_from_checkpoint
+
     last_checkpoint = None
     checkpoints = sorted(
         (
