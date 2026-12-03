@@ -1,6 +1,8 @@
-# LLM Fine-Tuning & Alignment Workbench
+# LLM Research & Scholarship Workbench
 
 A config-driven research and engineering workspace for post-training, aligning, and evaluating Large Language Models (LLMs), built on the open-source [Axolotl](https://github.com/axolotl-ai-cloud/axolotl) framework (Apache-2.0) with additional reliability, input-validation, type-safety, and unit-testing improvements.
+
+> See [docs/research_roadmap.md](docs/research_roadmap.md) for the alignment research roadmap and reproducibility checklist.
 
 ## Overview
 
@@ -54,9 +56,9 @@ axolotl merge-lora config.yaml
 
 ## Recent Engineering Improvements
 
-- **Input & Environment Validation:** Added positive-integer validation for dataset worker environment variables (`get_default_process_count`), whitespace/segment checks in dynamic module loading (`get_cls_from_module_str`), and safe `output_dir` guards in checkpoint resolution (`determine_last_checkpoint`).
-- **Type Safety & Diagnostics:** Added explicit type annotations across dictionary, environment, logging, benchmarking, CLI, and stream-tee utilities, and cleaned up GPU memory log formatting and CLI warning docstrings.
-- **Automated Verification:** Added standalone unit tests in `tests/utils/test_utility_hardening.py`.
+- **Input & Environment Validation:** Added positive-integer validation for dataset worker environment variables (`get_default_process_count`), whitespace/segment checks in dynamic module loading (`get_cls_from_module_str`), reward-index bounds checks (`reward_worker_main`), and safe `output_dir` guards in checkpoint resolution (`determine_last_checkpoint`).
+- **Type Safety & Diagnostics:** Added explicit type annotations across dictionary, environment, logging, benchmarking, precision, tracking (`wandb`, `trackio`, `mlflow`), CLI, and stream-tee utilities, and cleaned up GPU memory log formatting and CUDA 13 path deduplication.
+- **Automated Verification:** Added standalone unit tests in `tests/utils/test_utility_hardening.py` (7 test cases).
 
 Run the utility hardening tests locally:
 
