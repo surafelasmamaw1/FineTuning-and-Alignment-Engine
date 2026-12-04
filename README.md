@@ -4,7 +4,7 @@ Hi, I'm **Surafel Asmamaw** — this is my personal engineering and experimentat
 
 I maintain this workspace to study and build reproducible LLM post-training pipelines—moving from supervised instruction tuning (SFT) to preference alignment (DPO, IPO, KTO, ORPO) and online reinforcement learning (GRPO, EBFT)—without rewriting boilerplate for every experiment.
 
-> My notes on alignment trade-offs and reproducibility live in [docs/research_roadmap.md](docs/research_roadmap.md).
+> My notes on alignment trade-offs and reproducibility live in [docs/research_roadmap.md](docs/research_roadmap.md), and utility/CLI helpers are documented in [docs/cli_and_utilities_guide.md](docs/cli_and_utilities_guide.md).
 
 ## Why I Maintain This Repo
 
@@ -25,12 +25,13 @@ I maintain this workspace to study and build reproducible LLM post-training pipe
 
 ## What I've Improved So Far
 
-- **Safer Input & Runtime Validation:** Added positive-integer validation for dataset worker env vars (`get_default_process_count`), whitespace and empty-segment guards in dynamic module loading (`get_cls_from_module_str`), bounds checking in the async GRPO reward worker (`reward_worker_main`), and missing-directory guards in checkpoint auto-resume (`determine_last_checkpoint`).
-- **Cleaner Diagnostics & Type Safety:** Added explicit type annotations across dictionary, environment, logging, GPU memory benchmarking, LoRA/FP32 precision, experiment tracking (`wandb`, `trackio`, `mlflow`), CLI, and debug-log stream utilities, plus set-based CUDA 13 library path deduplication.
-- **Unit Testing:** Added standalone unit tests in `tests/utils/test_utility_hardening.py` (7 test cases) that run without requiring a GPU.
+- **New Utilities & Diagnostics:** Added `summarize_model_parameters` (`src/axolotl/utils/model_stats.py`) for trainable parameter ratio reporting, `format_run_summary` (`src/axolotl/utils/run_summary.py`) for config summaries, `count_fp32_norm_modules` (`src/axolotl/utils/fp32_norms.py`), and `is_forkserver_supported` (`src/axolotl/utils/forkserver.py`).
+- **Safer Input & Runtime Validation:** Added `validate()` bounds checks on `PreprocessCliArgs` and `VllmServeCliArgs`, `[0.0, 1.0]` probability checks in `LabelDropout`, positive-integer validation for dataset worker env vars (`get_default_process_count`), whitespace/segment guards in dynamic module loading (`get_cls_from_module_str`), bounds checking in `reward_worker_main`, and missing-directory guards in `determine_last_checkpoint`.
+- **Type Safety & Tracking Hygiene:** Added explicit type annotations across dictionary, environment, logging, GPU memory benchmarking, LoRA/FP32 precision, weight conversion, experiment tracking (`wandb`, `trackio`, `mlflow`, `comet`), CLI, and stream-tee utilities, plus set-based CUDA 13 path deduplication.
+- **Unit Testing:** Added standalone unit tests across `tests/utils/test_utility_hardening.py`, `tests/utils/test_model_stats.py`, and `tests/utils/test_run_summary.py` that run without requiring a GPU.
 
 ```bash
-PYTHONPATH=src python -m unittest tests/utils/test_utility_hardening.py -v
+PYTHONPATH=src python -m unittest tests/utils/test_utility_hardening.py tests/utils/test_model_stats.py tests/utils/test_run_summary.py -v
 ```
 
 ## Quickstart
