@@ -53,3 +53,18 @@ def remove_none_values(obj: Any) -> Any:
     if isinstance(obj, tuple):
         return tuple(remove_none_values(elem) for elem in obj)
     return obj
+
+
+def deep_merge_dicts(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+    """Recursively merge ``override`` into a copy of ``base`` without mutating inputs."""
+    merged: dict[str, Any] = dict(base)
+    for key, value in override.items():
+        if (
+            key in merged
+            and isinstance(merged[key], dict)
+            and isinstance(value, dict)
+        ):
+            merged[key] = deep_merge_dicts(merged[key], value)
+        else:
+            merged[key] = value
+    return merged
