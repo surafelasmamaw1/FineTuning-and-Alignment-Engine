@@ -25,13 +25,14 @@ I maintain this workspace to study and build reproducible LLM post-training pipe
 
 ## What I've Improved So Far
 
-- **New Utilities & Diagnostics:** Added `summarize_model_parameters` (`src/axolotl/utils/model_stats.py`) for trainable parameter ratio reporting, `format_run_summary` (`src/axolotl/utils/run_summary.py`) for config summaries, `count_fp32_norm_modules` (`src/axolotl/utils/fp32_norms.py`), and `is_forkserver_supported` (`src/axolotl/utils/forkserver.py`).
-- **Safer Input & Runtime Validation:** Added `validate()` bounds checks on `PreprocessCliArgs` and `VllmServeCliArgs`, `[0.0, 1.0]` probability checks in `LabelDropout`, positive-integer validation for dataset worker env vars (`get_default_process_count`), whitespace/segment guards in dynamic module loading (`get_cls_from_module_str`), bounds checking in `reward_worker_main`, and missing-directory guards in `determine_last_checkpoint`.
+- **New Utilities & Diagnostics:** Added `summarize_model_parameters` (`src/axolotl/utils/model_stats.py`), `estimate_model_memory_gb` (`src/axolotl/utils/memory_estimator.py`), `analyze_tokenization_efficiency` (`src/axolotl/utils/token_stats.py`), `split_and_verify_no_overlap` (`src/axolotl/utils/dataset_split.py`), `compute_training_steps` (`src/axolotl/utils/lr_calculator.py`), `select_checkpoints_to_prune` (`src/axolotl/utils/checkpoint_cleaner.py`), `diff_configs` (`src/axolotl/utils/config_diff.py`), `format_run_summary` (`src/axolotl/utils/run_summary.py`), `count_fp32_norm_modules` (`src/axolotl/utils/fp32_norms.py`), `deep_merge_dicts` (`src/axolotl/utils/dict.py`), `is_module_available` (`src/axolotl/utils/import_helper.py`), and `is_forkserver_supported` (`src/axolotl/utils/forkserver.py`).
+- **Low-VRAM Amharic Configs:** Added `examples/qwen2/amharic_lora_3070.yaml` (8 GB GPU) and `examples/qwen2/amharic_lora_colab_t4.yaml` (Colab T4 4-bit QLoRA).
+- **Safer Input & Runtime Validation:** Added `validate()` bounds checks on `PreprocessCliArgs`, `TrainerCliArgs`, and `VllmServeCliArgs`, `[0.0, 1.0]` probability checks in `LabelDropout`, positive-integer validation for dataset worker env vars (`get_default_process_count`), whitespace/segment guards in dynamic module loading (`get_cls_from_module_str`), bounds checking in `reward_worker_main`, and missing-directory guards in `determine_last_checkpoint`.
 - **Type Safety & Tracking Hygiene:** Added explicit type annotations across dictionary, environment, logging, GPU memory benchmarking, LoRA/FP32 precision, weight conversion, experiment tracking (`wandb`, `trackio`, `mlflow`, `comet`), CLI, and stream-tee utilities, plus set-based CUDA 13 path deduplication.
-- **Unit Testing:** Added standalone unit tests across `tests/utils/test_utility_hardening.py`, `tests/utils/test_model_stats.py`, and `tests/utils/test_run_summary.py` that run without requiring a GPU.
+- **Unit Testing:** Added standalone CPU unit tests across `tests/utils/` that run without requiring a GPU:
 
 ```bash
-PYTHONPATH=src python -m unittest tests/utils/test_utility_hardening.py tests/utils/test_model_stats.py tests/utils/test_run_summary.py -v
+PYTHONPATH=src python -m unittest discover -s tests/utils -p "test_*.py" -v
 ```
 
 ## Quickstart
