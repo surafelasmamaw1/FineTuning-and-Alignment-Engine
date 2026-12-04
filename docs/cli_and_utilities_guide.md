@@ -2,29 +2,23 @@
 
 This guide documents the standalone utilities and validation helpers added in this workspace.
 
-## Model Parameter Summary (`axolotl.utils.model_stats`)
+## Model Parameter & Memory Utilities
 
-Summarize total, frozen, and trainable parameter counts for any PyTorch model:
+- **`axolotl.utils.model_stats`:** `summarize_model_parameters(model)` returns total, frozen, and trainable parameter counts, `memory_mb()`, and `to_dict()` serialization.
+- **`axolotl.utils.memory_estimator`:** `estimate_model_memory_gb(num_params, precision, trainable_params)` estimates static weight + optimizer/gradient VRAM usage in GB for `fp32`, `bf16`, `fp16`, `int8`, and `4bit`.
 
-```python
-from axolotl.utils.model_stats import summarize_model_parameters
+## Experiment & Dataset Helpers
 
-stats = summarize_model_parameters(model)
-print(stats.format_summary())
-```
-
-## Training Run Summary (`axolotl.utils.run_summary`)
-
-Format a clean, human-readable overview of a YAML config before launching a run:
-
-```python
-from axolotl.utils.run_summary import format_run_summary
-
-print(format_run_summary(cfg))
-```
+- **`axolotl.utils.run_summary`:** `format_run_summary(cfg)` and `summarize_run_to_dict(cfg)` summarize model, method, adapter, learning rate, and effective batch size.
+- **`axolotl.utils.token_stats`:** `analyze_tokenization_efficiency(texts, tokenizer)` reports characters/token, tokens/word, and byte-fallback ratios (useful for non-Latin scripts like Ge'ez/Amharic).
+- **`axolotl.utils.dataset_split`:** `split_and_verify_no_overlap(records)` deduplicates prompts by SHA-256 fingerprint before splitting into train/val/test with zero overlap.
+- **`axolotl.utils.lr_calculator`:** `compute_training_steps(...)` computes effective batch size, steps per epoch, total optimizer steps, and warmup steps.
+- **`axolotl.utils.checkpoint_cleaner`:** `list_numbered_checkpoints(output_dir)` and `select_checkpoints_to_prune(output_dir, keep_last)` manage checkpoint retention.
+- **`axolotl.utils.config_diff`:** `diff_configs(base, updated)` and `format_config_diff(base, updated)` compare nested YAML configs side by side.
 
 ## Validation & Guardrails
 
-- **CLI Arguments (`axolotl.cli.args`):** `PreprocessCliArgs.validate()` and `VllmServeCliArgs.validate()` enforce valid bounds on `debug_num_examples`, `gpu_memory_utilization`, `port`, `tensor_parallel_size`, `data_parallel_size`, and `max_model_len`.
+- **CLI Arguments (`axolotl.cli.args`):** `PreprocessCliArgs.validate()`, `TrainerCliArgs.validate()`, and `VllmServeCliArgs.validate()` enforce valid bounds on CLI options.
 - **Label Dropout (`axolotl.utils.label_dropout`):** `LabelDropout` verifies all `label_keep_prob` values are within `[0.0, 1.0]`.
 - **FP32 Norms (`axolotl.utils.fp32_norms`):** `count_fp32_norm_modules(model)` inspects matching norm layers without mutating module state.
+- **Module & Dict Helpers:** `is_module_available()` in `axolotl.utils.import_helper` and `deep_merge_dicts()` in `axolotl.utils.dict`.
