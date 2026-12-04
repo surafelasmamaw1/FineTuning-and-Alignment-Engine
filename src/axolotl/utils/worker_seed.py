@@ -27,9 +27,14 @@ _EXTRA_DEVICES = (
 )
 
 
+def compute_worker_seed(num_workers: int, rank: int, initial_seed: int) -> int:
+    """Compute a deterministic per-worker seed from rank and PyTorch initial seed."""
+    return num_workers * rank + initial_seed % 2**32
+
+
 def seed_worker(worker_id: int, num_workers: int, rank: int) -> None:
     """Seed a DataLoader worker exactly as ``transformers.trainer_utils.seed_worker``."""
-    seed = num_workers * rank + torch.initial_seed() % 2**32
+    seed = compute_worker_seed(num_workers, rank, torch.initial_seed())
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
