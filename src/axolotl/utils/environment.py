@@ -3,7 +3,10 @@ utils to get GPU info for the current environment
 """
 
 import os
+import platform
+import sys
 from importlib.metadata import PackageNotFoundError, version
+from typing import Any
 
 import torch
 from accelerate.utils.environment import (
@@ -63,3 +66,12 @@ def is_package_installed(package: str) -> bool:
 def is_package_version_ge(package: str, version_: str) -> bool:
     package_version = get_package_version(package)
     return package_version >= parse(version_)
+
+
+def get_system_env_summary() -> dict[str, Any]:
+    """Return basic Python, OS, and CPU metadata for run diagnostics."""
+    return {
+        "python_version": sys.version.split()[0],
+        "platform": platform.platform(),
+        "cpu_count": os.cpu_count(),
+    }
