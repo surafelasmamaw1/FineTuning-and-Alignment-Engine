@@ -1,6 +1,6 @@
-# LLM Fine-Tuning & Alignment Engine
+# Fine-Tuning & Alignment Engine
 
-Hi, I'm **Surafel Asmamaw** — this is my personal engineering and experimentation repository for post-training, aligning, and evaluating Large Language Models (LLMs).
+Hi, I'm **Surafel Asmamaw** — this is my personal engineering and experimentation repository for post-training, aligning, and evaluating Large Language Models.
 
 I maintain this workspace to study and build reproducible LLM post-training pipelines—moving from supervised instruction tuning (SFT) to preference alignment (DPO, IPO, KTO, ORPO) and online reinforcement learning (GRPO, EBFT)—without rewriting boilerplate for every experiment.
 
@@ -62,6 +62,6 @@ examples/              # Reference YAML configs across model families
 tests/                 # Unit and integration test suites
 ```
 
-## License & Credit
+## License
 
-Licensed under the [Apache License 2.0](LICENSE). Built on top of the open-source [Axolotl](https://github.com/axolotl-ai-cloud/axolotl) framework.
+Licensed under the [Apache License 2.0](LICENSE).
