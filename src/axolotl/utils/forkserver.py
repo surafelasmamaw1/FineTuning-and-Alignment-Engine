@@ -37,10 +37,15 @@ def forkserver_preload_modules() -> list[str]:
     return modules
 
 
+def is_forkserver_supported() -> bool:
+    """Return True if Python's multiprocessing supports the forkserver start method."""
+    return "forkserver" in multiprocessing.get_all_start_methods()
+
+
 def preload_forkserver_modules() -> None:
     """Preload heavy modules into the forkserver; a no-op once it is running."""
     global _configured
-    if _configured or "forkserver" not in multiprocessing.get_all_start_methods():
+    if _configured or not is_forkserver_supported():
         return
     multiprocessing.set_forkserver_preload(forkserver_preload_modules())
     _configured = True
