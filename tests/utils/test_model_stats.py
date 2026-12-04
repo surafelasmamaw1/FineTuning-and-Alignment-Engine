@@ -46,6 +46,21 @@ class TestModelParameterStats(unittest.TestCase):
         self.assertEqual(stats.trainable_percentage, 0.0)
         self.assertEqual(stats.frozen_params, 0)
 
+    def test_memory_mb_and_to_dict(self):
+        stats = ModelParameterStats(total_params=1_048_576, trainable_params=262_144)
+        self.assertAlmostEqual(stats.memory_mb(bytes_per_param=2.0), 2.0)
+        self.assertEqual(
+            stats.to_dict(),
+            {
+                "total_params": 1_048_576,
+                "trainable_params": 262_144,
+                "frozen_params": 786_432,
+                "trainable_percentage": 25.0,
+            },
+        )
+        with self.assertRaises(ValueError):
+            stats.memory_mb(bytes_per_param=0)
+
 
 if __name__ == "__main__":
     unittest.main()
