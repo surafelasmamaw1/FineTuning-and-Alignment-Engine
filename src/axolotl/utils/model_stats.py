@@ -23,6 +23,21 @@ class ModelParameterStats:
             return 0.0
         return (self.trainable_params / self.total_params) * 100.0
 
+    def memory_mb(self, bytes_per_param: float = 2.0) -> float:
+        """Return estimated weight memory in megabytes for ``bytes_per_param``."""
+        if bytes_per_param <= 0:
+            raise ValueError(f"bytes_per_param must be positive, got {bytes_per_param}.")
+        return (self.total_params * bytes_per_param) / (1024**2)
+
+    def to_dict(self) -> dict[str, int | float]:
+        """Serialize parameter counts and trainable percentage as a dictionary."""
+        return {
+            "total_params": self.total_params,
+            "trainable_params": self.trainable_params,
+            "frozen_params": self.frozen_params,
+            "trainable_percentage": round(self.trainable_percentage, 4),
+        }
+
     def format_summary(self) -> str:
         return (
             f"trainable params: {self.trainable_params:,} || "
