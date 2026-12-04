@@ -1,6 +1,7 @@
-"""Module for wandb utilities"""
+"""Module for Comet ML environment variable utilities."""
 
 import os
+from typing import Any
 
 from axolotl.utils.dict import DictDefault
 from axolotl.utils.logging import get_logger
@@ -42,12 +43,10 @@ COMET_EXPERIMENT_CONFIG_ENV_MAPPING_OVERRIDE = {
 }
 
 
-def python_value_to_environ_value(python_value):
+def python_value_to_environ_value(python_value: Any) -> str:
+    """Convert a Python config value into a Comet-compatible environment string."""
     if isinstance(python_value, bool):
-        if python_value is True:
-            return "true"
-
-        return "false"
+        return "true" if python_value else "false"
 
     if isinstance(python_value, int):
         return str(python_value)
@@ -55,10 +54,10 @@ def python_value_to_environ_value(python_value):
     if isinstance(python_value, list):  # Comet only have one list of string parameter
         return ",".join(map(str, python_value))
 
-    return python_value
+    return str(python_value)
 
 
-def setup_comet_env_vars(cfg: DictDefault):
+def setup_comet_env_vars(cfg: DictDefault) -> None:
     # TODO, we need to convert Axolotl configuration to environment variables
     # as Transformers integration are call first and would create an
     # Experiment first
@@ -89,5 +88,5 @@ def setup_comet_env_vars(cfg: DictDefault):
                 os.environ[config_env_variable_name] = final_value
 
     # Enable comet if project name is present
-    if cfg.comet_project_name and len(cfg.comet_project_name) > 0:
+    if cfg.comet_project_name:
         cfg.use_comet = True
