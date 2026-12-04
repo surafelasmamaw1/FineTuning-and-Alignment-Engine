@@ -24,6 +24,13 @@ class PreprocessCliArgs:
         },
     )
 
+    def validate(self) -> None:
+        """Validate preprocess CLI argument bounds."""
+        if self.debug_num_examples < 0:
+            raise ValueError(
+                f"debug_num_examples must be non-negative, got {self.debug_num_examples}."
+            )
+
 
 @dataclass
 class TrainerCliArgs:
@@ -88,6 +95,24 @@ class VllmServeCliArgs:
             "context size, which might be much larger than the KV cache, leading to inefficiencies."
         },
     )
+
+    def validate(self) -> None:
+        """Validate vLLM serve CLI argument bounds."""
+        if self.gpu_memory_utilization is not None and not (
+            0.0 < self.gpu_memory_utilization <= 1.0
+        ):
+            raise ValueError(
+                f"gpu_memory_utilization must be in (0.0, 1.0], got {self.gpu_memory_utilization}."
+            )
+        for name in (
+            "tensor_parallel_size",
+            "data_parallel_size",
+            "port",
+            "max_model_len",
+        ):
+            val = getattr(self, name)
+            if val is not None and val <= 0:
+                raise ValueError(f"{name} must be positive, got {val}.")
     enable_prefix_caching: Optional[bool] = field(
         default=None,
         metadata={
