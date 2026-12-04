@@ -3,6 +3,7 @@ Helper for importing modules from strings
 """
 
 import importlib
+import importlib.util
 from typing import Any
 
 
@@ -26,3 +27,13 @@ def get_cls_from_module_str(module_str: str) -> Any:
         raise AttributeError(
             f"Class '{cls_name}' not found in module '{module_path}': {e}"
         ) from e
+
+
+def is_module_available(module_path: str) -> bool:
+    """Return True if ``module_path`` can be imported without raising."""
+    if not isinstance(module_path, str) or not module_path.strip():
+        return False
+    try:
+        return importlib.util.find_spec(module_path.strip()) is not None
+    except (ImportError, ValueError):
+        return False
