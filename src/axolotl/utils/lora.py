@@ -23,7 +23,7 @@ from peft.utils import ModulesToSaveWrapper, _get_submodules
 
 def get_lora_merged_state_dict(
     model: torch.nn.Module,
-) -> dict:
+) -> dict[str, torch.Tensor]:
     r"""
     Create and return a state_dict that has the LoRA deltas
     merged into the base model’s weights, without modifying `model` in place.
@@ -71,6 +71,6 @@ def get_lora_merged_state_dict(
                     continue
                 layer_state_dict = target.state_dict()
                 state_dict[weight_key] = layer_state_dict["weight"]
-                if hasattr(target, "bias") and "bias" in layer_state_dict.keys():
+                if hasattr(target, "bias") and "bias" in layer_state_dict:
                     state_dict[bias_key] = layer_state_dict["bias"]
     return state_dict
