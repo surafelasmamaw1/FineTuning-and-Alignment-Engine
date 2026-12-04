@@ -4,8 +4,10 @@ import os
 import unittest
 from unittest.mock import patch
 
+from axolotl.cli.args import PreprocessCliArgs, VllmServeCliArgs
 from axolotl.utils.cuda13 import prepend_cu13_ld_library_path
 from axolotl.utils.datasets import get_default_process_count
+from axolotl.utils.forkserver import forkserver_preload_modules, is_forkserver_supported
 from axolotl.utils.import_helper import get_cls_from_module_str
 from axolotl.utils.reward_worker import reward_worker_main
 from axolotl.utils.tee import file_only_stream
@@ -85,6 +87,36 @@ class TestRewardWorkerMain(unittest.TestCase):
         self.assertIn("IndexError", conn.sent[1][1])
         self.assertFalse(conn.sent[2][0])
         self.assertIn("IndexError", conn.sent[2][1])
+
+
+class TestCliArgsValidation(unittest.TestCase):
+    """Tests for PreprocessCliArgs and VllmServeCliArgs bounds validation."""
+
+    def test_preprocess_cli_args_validate(self):
+        PreprocessCliArgs(debug_num_examples=0).validate()
+        with self.assertRaises(ValueError):
+            PreprocessCliArgs(debug_num_examples=-1).validate()
+
+    def test_vllm_serve_cli_args_validate(self):
+        VllmServeCliArgs(gpu_memory_utilization=0.85, port=8000).validate()
+        for bad in (
+            VllmServeCliArgs(gpu_memory_utilization=0.0),
+            VllmServeCliArgs(gpu_memory_utilization=1.2),
+            VllmServeCliArgs(port=0),
+            VllmServeCliArgs(tensor_parallel_size=-1),
+        ):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    bad.validate()
+
+
+class TestForkserverHelpers(unittest.TestCase):
+    """Tests for forkserver support detection and preload list."""
+
+    def test_forkserver_helpers(self):
+        self.assertIsInstance(is_forkserver_supported(), bool)
+        modules = forkserver_preload_modules()
+        self.assertIn("__main__", modules)
 
 
 if __name__ == "__main__":
