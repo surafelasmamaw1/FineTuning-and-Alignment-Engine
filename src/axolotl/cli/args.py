@@ -42,6 +42,13 @@ class TrainerCliArgs:
     prompter: Optional[str] = field(default=None)
     shard: bool = field(default=False)
 
+    def validate(self) -> None:
+        """Validate trainer CLI argument bounds."""
+        if self.debug_num_examples < 0:
+            raise ValueError(
+                f"debug_num_examples must be non-negative, got {self.debug_num_examples}."
+            )
+
 
 @dataclass
 class VllmServeCliArgs:
