@@ -36,7 +36,7 @@ def _matches_norm_class(module: "torch.nn.Module", patterns: Sequence[str]) -> b
     return False
 
 
-def get_fp32_norm_patterns(source) -> list[str] | None:
+def get_fp32_norm_patterns(source: Any) -> list[str] | None:
     """Resolve configured fp32 norm patterns from a config or tagged model."""
     tagged_patterns = getattr(source, "_axolotl_fp32_norm_patterns", None)
     if tagged_patterns is not None:
@@ -52,7 +52,7 @@ def get_fp32_norm_patterns(source) -> list[str] | None:
     return list(DEFAULT_FP32_NORM_SUFFIXES)
 
 
-def tag_model_fp32_norms(model: "torch.nn.Module", cfg) -> list[str] | None:
+def tag_model_fp32_norms(model: "torch.nn.Module", cfg: Any) -> list[str] | None:
     """Attach the resolved fp32 norm patterns to the model for FSDP2 prepare."""
     patterns = get_fp32_norm_patterns(cfg)
     if patterns is None:
@@ -64,9 +64,18 @@ def tag_model_fp32_norms(model: "torch.nn.Module", cfg) -> list[str] | None:
     return patterns
 
 
+def count_fp32_norm_modules(
+    model: "torch.nn.Module", patterns: Sequence[str] = DEFAULT_FP32_NORM_SUFFIXES
+) -> int:
+    """Count modules in ``model`` matching ``patterns`` without mutating them."""
+    return sum(
+        1 for _, module in model.named_modules() if _matches_norm_class(module, patterns)
+    )
+
+
 def shard_norms_fp32(
     model: "torch.nn.Module",
-    source=None,
+    source: Any = None,
     *,
     patterns: Sequence[str] | None = None,
     fully_shard_kwargs: dict[str, Any] | None = None,
