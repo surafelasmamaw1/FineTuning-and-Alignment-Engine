@@ -25,6 +25,11 @@ class LabelDropout:
         items = sorted((int(k), float(v)) for k, v in keep_probs.items())
         if not items:
             raise ValueError("`label_keep_prob` must configure at least one token id.")
+        invalid = [(k, v) for k, v in items if not 0.0 <= v <= 1.0]
+        if invalid:
+            raise ValueError(
+                f"`label_keep_prob` probabilities must be in [0.0, 1.0], got {invalid}."
+            )
         self.token_ids = torch.tensor([k for k, _ in items], dtype=torch.long)
         self.keep_probs = torch.tensor([v for _, v in items], dtype=torch.float32)
         self.seed = int(seed)
