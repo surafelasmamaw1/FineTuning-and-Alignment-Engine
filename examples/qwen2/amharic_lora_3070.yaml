@@ -1,0 +1,41 @@
+base_model: Qwen/Qwen2.5-0.5B-Instruct
+model_type: Qwen2ForCausalLM
+tokenizer_type: AutoTokenizer
+
+load_in_8bit: false
+load_in_4bit: false
+bf16: auto
+fp16: false
+
+adapter: lora
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_linear: true
+
+datasets:
+  - path: AddisGPT/AddisGPT-Amharic-Instruction
+    type: alpaca
+    field_instruction: instruction
+    field_output: output
+
+val_set_size: 0.1
+sequence_len: 512
+sample_packing: false
+pad_to_sequence_len: true
+
+micro_batch_size: 2
+gradient_accumulation_steps: 4
+num_epochs: 3
+optimizer: adamw_torch
+lr_scheduler: cosine
+learning_rate: 2e-4
+warmup_ratio: 0.05
+weight_decay: 0.01
+
+gradient_checkpointing: true
+logging_steps: 10
+evals_per_epoch: 1
+saves_per_epoch: 1
+output_dir: ./outputs/qwen25-0.5b-amharic-lora
+
