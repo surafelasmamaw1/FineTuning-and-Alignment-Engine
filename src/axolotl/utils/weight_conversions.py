@@ -10,13 +10,16 @@ about ordering, since an earlier converter shadows a later one for the same key.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Any
 
 
-def _source_key(entry) -> tuple:
+def _source_key(entry: Any) -> tuple[Any, ...]:
     return tuple(getattr(entry, "source_patterns", ()) or ())
 
 
-def merge_weight_conversions(model_type: str, entries: Sequence) -> list:
+def merge_weight_conversions(
+    model_type: str, entries: Sequence[Any]
+) -> list[Any]:
     """``entries`` first, then the existing converters they don't supersede.
 
     New entries lead so they win ``rename_source_key``'s first-match; the remaining
@@ -42,7 +45,7 @@ _MERGE_REGISTERED_MODEL_TYPES: set[str] = set()
 
 
 def register_weight_conversions(
-    model_type: str, entries: Sequence, *, replace_existing: bool = False
+    model_type: str, entries: Sequence[Any], *, replace_existing: bool = False
 ) -> None:
     """Register ``entries`` for ``model_type`` (always with ``overwrite=True``).
 
