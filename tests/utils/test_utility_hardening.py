@@ -4,11 +4,11 @@ import os
 import unittest
 from unittest.mock import patch
 
-from axolotl.cli.args import PreprocessCliArgs, VllmServeCliArgs
+from axolotl.cli.args import PreprocessCliArgs, TrainerCliArgs, VllmServeCliArgs
 from axolotl.utils.cuda13 import prepend_cu13_ld_library_path
 from axolotl.utils.datasets import get_default_process_count
 from axolotl.utils.forkserver import forkserver_preload_modules, is_forkserver_supported
-from axolotl.utils.import_helper import get_cls_from_module_str
+from axolotl.utils.import_helper import get_cls_from_module_str, is_module_available
 from axolotl.utils.reward_worker import reward_worker_main
 from axolotl.utils.tee import file_only_stream
 
@@ -96,6 +96,16 @@ class TestCliArgsValidation(unittest.TestCase):
         PreprocessCliArgs(debug_num_examples=0).validate()
         with self.assertRaises(ValueError):
             PreprocessCliArgs(debug_num_examples=-1).validate()
+
+    def test_trainer_cli_args_validate(self):
+        TrainerCliArgs(debug_num_examples=2).validate()
+        with self.assertRaises(ValueError):
+            TrainerCliArgs(debug_num_examples=-3).validate()
+
+    def test_is_module_available(self):
+        self.assertTrue(is_module_available("pathlib"))
+        self.assertFalse(is_module_available("nonexistent_pkg_xyz_123"))
+        self.assertFalse(is_module_available("   "))
 
     def test_vllm_serve_cli_args_validate(self):
         VllmServeCliArgs(gpu_memory_utilization=0.85, port=8000).validate()
