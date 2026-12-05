@@ -4,7 +4,7 @@ import json
 import os
 import shutil
 from pathlib import Path
-from typing import Any, Dict, Union
+from typing import Any
 
 import fire
 import torch
@@ -30,12 +30,12 @@ LOG = get_logger(__name__)
 class BFloat16CastPlanner(_EmptyStateDictLoadPlanner):
     """A custom planner to cast tensors to bfloat16 on the fly during loading."""
 
-    def commit_tensor(self, read_item, tensor):
+    def commit_tensor(self, read_item: Any, tensor: torch.Tensor) -> None:
         tensor.copy_(tensor.to(torch.bfloat16))
 
 
 def _distributed_checkpoint_to_merged_weights(
-    checkpoint_dir: Union[str, Path],
+    checkpoint_dir: str | Path,
     save_path: str,
     max_shard_size: str = "5GB",
 ) -> Path:
@@ -52,7 +52,7 @@ def _distributed_checkpoint_to_merged_weights(
         Path where model is saved.
     """
 
-    state_dict: Dict = {}
+    state_dict: dict[str, Any] = {}
     save_path_ = Path(save_path)
     save_path_.mkdir(exist_ok=True)
     dist_cp_format_utils._load_state_dict(
