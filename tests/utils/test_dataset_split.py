@@ -5,6 +5,7 @@ import unittest
 from axolotl.utils.dataset_split import (
     compute_text_fingerprint,
     split_and_verify_no_overlap,
+    verify_disjoint_splits,
 )
 
 
@@ -28,6 +29,22 @@ class TestDatasetSplit(unittest.TestCase):
     def test_invalid_ratios_raise(self):
         with self.assertRaises(ValueError):
             split_and_verify_no_overlap([], val_ratio=0.6, test_ratio=0.5)
+
+    def test_verify_disjoint_splits(self):
+        self.assertTrue(
+            verify_disjoint_splits(
+                [{"instruction": "a"}],
+                [{"instruction": "b"}],
+                [{"instruction": "c"}],
+            )
+        )
+        self.assertFalse(
+            verify_disjoint_splits(
+                [{"instruction": "a"}],
+                [{"instruction": "b"}],
+                [{"instruction": "  a  "}],
+            )
+        )
 
 
 if __name__ == "__main__":
