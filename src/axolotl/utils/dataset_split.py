@@ -49,3 +49,21 @@ def split_and_verify_no_overlap(
     val = unique_records[n_train : n_train + n_val]
     test = unique_records[n_train + n_val :]
     return train, val, test
+
+
+def verify_disjoint_splits(
+    train: Sequence[Mapping[str, Any]],
+    val: Sequence[Mapping[str, Any]],
+    test: Sequence[Mapping[str, Any]],
+    *,
+    key: str = "instruction",
+) -> bool:
+    """Return True iff train, val, and test have zero overlapping fingerprints."""
+    fps_train = {compute_text_fingerprint(str(r.get(key, ""))) for r in train}
+    fps_val = {compute_text_fingerprint(str(r.get(key, ""))) for r in val}
+    fps_test = {compute_text_fingerprint(str(r.get(key, ""))) for r in test}
+    return (
+        fps_train.isdisjoint(fps_val)
+        and fps_train.isdisjoint(fps_test)
+        and fps_val.isdisjoint(fps_test)
+    )
