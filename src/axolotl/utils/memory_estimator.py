@@ -66,3 +66,29 @@ def estimate_model_memory_gb(
         trainable_states_gb=trainable_states_gb,
         overhead_gb=overhead_gb,
     )
+
+
+def fits_in_vram(
+    estimate: MemoryEstimate, vram_gb: float, safety_margin_gb: float = 0.5
+) -> bool:
+    """Return True if ``estimate.total_gb`` fits within ``vram_gb - safety_margin_gb``."""
+    if vram_gb <= 0:
+        raise ValueError(f"vram_gb must be positive, got {vram_gb}.")
+    return estimate.total_gb <= max(0.0, vram_gb - safety_margin_gb)
+
+
+def recommend_precision_for_vram(
+    num_params: int,
+    vram_gb: float,
+    trainable_params: int | None = None,
+) -> str | None:
+    """Recommend the highest-precision mode (``bf16``, ``int8``, or ``4bit``) that fits."""
+    for precision in ("bf16", "int8", "4bit"):
+        est = estimate_model_memory_gb(
+            num_params=num_params,
+            precision=precision,
+            trainable_params=trainable_params,
+        )
+        if fits_in_vram(est, vram_gb):
+            return precision
+    return None
